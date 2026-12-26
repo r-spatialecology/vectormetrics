@@ -25,11 +25,10 @@ vm_p_ncore <- function(landscape, class_col = NULL, patch_col = NULL, edge_depth
   prepare_columns(landscape, class_col, patch_col) |> list2env(envir = environment())
   landscape <- landscape[, c(class_col, patch_col)]
 
-  #create the core areas using st_buffer with a negetive distance to the edge of polygons
-  core_area <- geos::geos_buffer(landscape, dist = -edge_depth) |> sf::st_as_sf()
+  core_area <- sf::st_buffer(sf::st_geometry(landscape), dist = -edge_depth)
 
-  # the number of polygons(Disjunct core areas) in each patch
-  core_area$core_area_number <- sapply(core_area$geometry, length)
+  # Count polygon components, keeping holes inside their parent polygon.
+  n_core <- lengths(sf::st_cast(core_area, "MULTIPOLYGON"))
 
   # return results tibble
   tibble::new_tibble(list(
@@ -37,7 +36,7 @@ vm_p_ncore <- function(landscape, class_col = NULL, patch_col = NULL, edge_depth
     class = as.character(landscape[, class_col, drop = TRUE]),
     id = as.character(landscape[, patch_col, drop = TRUE]),
     metric = rep("ncore", nrow(landscape)),
-    value = as.double(core_area$core_area_number)
+    value = as.double(n_core)
   ))
 
 }
