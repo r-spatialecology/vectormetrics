@@ -52,13 +52,13 @@ get_igp <- function(shape, n = 1000){
 #' @noRd
 prepare_columns <- function(landscape, class_col, patch_col){
   if (is.null(patch_col)){
-    patch_col <- "id"
+    patch_col <- utils::tail(make.unique(c(names(landscape), "id")), 1L)
     landscape[, patch_col] <- as.character(seq_len(nrow(landscape)))
   } else{
     landscape[, patch_col] <- as.character(landscape[, patch_col, drop = TRUE])
   }
   if (is.null(class_col)){
-    class_col <- "class"
+    class_col <- utils::tail(make.unique(c(names(landscape), "class")), 1L)
     landscape[, class_col] <- "1"
   } else{
     landscape[, class_col] <- as.character(landscape[, class_col, drop = TRUE])

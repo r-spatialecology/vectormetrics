@@ -25,3 +25,18 @@ testthat::test_that("check vm_p_area result structure", {
   expect_type(vm_p_area(square, "class")$id, "character")
   expect_type(vm_p_area(square, "class")$value, "double")
 })
+
+testthat::test_that("generated columns preserve the selected classes and patch IDs", {
+  patches <- vector_patches
+  patches$id <- patches$class
+  patches$class <- patches$patch
+
+  by_class <- vm_c_ca(patches, class_col = "id")
+  expected <- vm_c_ca(vector_patches, class_col = "class")
+  expect_equal(by_class$class, expected$class)
+  expect_equal(by_class$value, expected$value)
+
+  areas <- vm_p_area(patches, patch_col = "class")
+  expect_equal(areas$id, as.character(patches$patch))
+  expect_equal(areas$class, rep("1", nrow(patches)))
+})
